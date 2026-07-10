@@ -1,0 +1,15 @@
+/vault.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors https://zeta-ai.io https://www.zeta-ai.io
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+
+/run.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Access-Control-Allow-Origin: https://zeta-ai.io
+
+/assets/*
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: https://zeta-ai.io
+
+/*.md
+  Content-Type: text/plain; charset=utf-8

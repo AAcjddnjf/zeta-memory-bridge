@@ -1,0 +1,1 @@
+javascript:(function(){var s=document.createElement('script');s.src='https://YOUR-SITE.netlify.app/run.js?t='+Date.now();(document.head||document.documentElement).appendChild(s)})()

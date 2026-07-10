@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="제타 채팅의 방별 로컬 장기기억과 답변 자동 개선 북마클릿">
+  <title>제타 메모리 브리지</title>
+  <style>
+    :root{--bg:#f2f1ec;--card:#fff;--ink:#171916;--muted:#697069;--accent:#275c49;--line:#dadcd6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}.wrap{width:min(760px,calc(100% - 28px));margin:0 auto;padding:48px 0 80px}.hero{padding:28px;background:linear-gradient(145deg,#193c31,#2f6e56);color:#fff;border-radius:28px;box-shadow:0 24px 70px rgba(24,56,45,.22)}.eyebrow{font-size:11px;font-weight:900;letter-spacing:.13em;opacity:.76}.hero h1{font-size:34px;line-height:1.15;margin:8px 0 12px}.hero p{margin:0;line-height:1.65;opacity:.9}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:14px}.card h2{font-size:18px;margin:0 0 10px}.card p,.card li{font-size:14px;line-height:1.7;color:var(--muted)}.button{display:block;width:100%;border:0;border-radius:15px;padding:15px 18px;font-weight:900;font-size:16px;cursor:pointer}.primary{background:var(--accent);color:#fff}.secondary{background:#e7ebe8;color:#1d382e;margin-top:8px}.status{min-height:22px;margin-top:9px;color:var(--accent);font-size:13px;font-weight:800}.steps{counter-reset:step;list-style:none;padding:0;margin:0}.steps li{position:relative;padding:0 0 16px 42px}.steps li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:1px;width:28px;height:28px;display:grid;place-items:center;background:#e5eee9;color:var(--accent);border-radius:50%;font-weight:900}.note{font-size:12px!important;padding:12px;background:#f4f6f3;border-radius:12px}.links{display:flex;gap:8px;flex-wrap:wrap}.links a{color:var(--accent);font-weight:800;text-decoration:none;background:#e7eee9;padding:9px 12px;border-radius:999px;font-size:12px}code{word-break:break-all}footer{color:var(--muted);font-size:11px;text-align:center;margin-top:24px}@media(max-width:520px){.wrap{padding-top:18px}.hero{padding:22px}.hero h1{font-size:28px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">ZETA MEMORY BRIDGE · v1.1.2 · VERCEL</div>
+      <h1>방별 기억과 캐붕 방지를<br>자동으로 이어주는 북마클릿</h1>
+      <p>기억·API 키는 사용자의 휴대폰 브라우저에 저장됩니다. 제타 답변을 사용자가 선택한 API가 자동 검수하고 제타에 다시 저장합니다.</p>
+    </section>
+
+    <section class="card">
+      <h2>북마클릿 설치</h2>
+      <button id="copy" class="button primary">북마클릿 코드 복사</button>
+      <button id="show" class="button secondary">코드 직접 보기</button>
+      <div id="status" class="status"></div>
+      <textarea id="code" hidden readonly style="width:100%;height:150px;margin-top:10px"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>아이폰 Safari 설치 순서</h2>
+      <ol class="steps">
+        <li>Safari에서 이 페이지를 열고 <b>북마클릿 코드 복사</b>를 누릅니다.</li>
+        <li>공유 버튼 → <b>책갈피 추가</b>를 눌러 이름을 ‘제타 자동 기억’으로 저장합니다.</li>
+        <li>책갈피 목록 → 편집 → 방금 만든 책갈피를 열고 주소를 전부 지웁니다.</li>
+        <li>복사한 <code>javascript:...</code> 코드를 주소 칸에 붙여 넣고 저장합니다.</li>
+        <li>Safari에서 제타 채팅방을 열고 책갈피의 ‘제타 자동 기억’을 한 번 누릅니다.</li>
+        <li>처음에만 API 제공사·키·모델·현재 방의 로어북을 고르고 저장합니다.</li>
+      </ol>
+      <p class="note">설정창을 닫은 뒤에는 현재 페이지에서 계속 자동 작동합니다. 새로고침하거나 탭을 다시 열었을 때만 북마클릿을 다시 한 번 누르세요.</p>
+    </section>
+
+    <section class="card">
+      <h2>저장 위치와 API 사용</h2>
+      <p>기존 로어북 원문, 최근 원문, 30턴 단위 장기기억, 방별 설정은 이 배포 사이트의 IndexedDB에 저장됩니다. Netlify 함수는 사용자가 고른 AI API로 요청을 중계하지만 대화·기억·API 키를 데이터베이스에 저장하지 않습니다.</p>
+      <p>기본 모드는 제타 답변당 AI API 1회입니다. 30번째 턴에는 같은 호출에서 답변 개선과 장기기억 요약을 함께 처리하므로 요약용 추가 호출이 없습니다.</p>
+    </section>
+
+    <section class="card">
+      <h2>문서</h2>
+      <div class="links">
+        <a href="/USER-GUIDE-KO.md">사용자 안내</a>
+        <a href="/VERCEL-DEPLOY-KO.md">Netlify 배포</a>
+        <a href="/PRIVACY-KO.md">개인정보·키 처리</a>
+        <a href="/LIVE-TEST-CHECKLIST-KO.md">실전 확인</a>
+        <a href="/TEST-REPORT-KO.md">테스트 결과</a>
+        <a href="/api/health">서버 상태</a>
+      </div>
+    </section>
+    <footer>제타 또는 각 AI 제공사의 공식 제품이 아닌 개인용 보조 도구입니다.</footer>
+  </main>
+  <script>
+    (function(){
+      var code="javascript:(function(){var s=document.createElement('script');s.src='"+location.origin+"/run.js?t='+Date.now();(document.head||document.documentElement).appendChild(s)})()";
+      var box=document.getElementById('code'),status=document.getElementById('status');box.value=code;
+      document.getElementById('copy').onclick=async function(){
+        try{await navigator.clipboard.writeText(code);status.textContent='복사 완료. Safari 책갈피 주소에 붙여 넣으세요.';}
+        catch(_){box.hidden=false;box.select();document.execCommand('copy');status.textContent='코드가 표시되었습니다. 길게 눌러 전체 복사하세요.';}
+      };
+      document.getElementById('show').onclick=function(){box.hidden=!box.hidden;if(!box.hidden)box.focus();};
+    })();
+  </script>
+</body>
+</html>

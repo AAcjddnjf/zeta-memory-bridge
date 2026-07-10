@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>제타 메모리 브리지 설정</title>
+  <link rel="stylesheet" href="/assets/vault.css">
+</head>
+<body>
+  <main id="app" class="app" hidden>
+    <div class="backdrop" data-close></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
+      <header class="header">
+        <div>
+          <p class="eyebrow">ZETA MEMORY BRIDGE</p>
+          <h1 id="title">자동 기억 · 답변 고능화</h1>
+        </div>
+        <button class="icon-button" id="close" aria-label="닫기">×</button>
+      </header>
+
+      <div id="notice" class="notice"></div>
+
+      <nav class="tabs" aria-label="설정 구역">
+        <button class="tab active" data-tab="setup">연결</button>
+        <button class="tab" data-tab="memory">기억</button>
+        <button class="tab" data-tab="data">백업</button>
+        <button class="tab" data-tab="advanced">고급</button>
+      </nav>
+
+      <section class="panel active" data-panel="setup">
+        <div class="card">
+          <h2>사용자 API</h2>
+          <p class="help">키와 기억은 이 휴대폰 브라우저에만 저장됩니다. Netlify 함수는 요청을 중계할 뿐 저장하지 않습니다.</p>
+          <label>AI 제공사
+            <select id="provider">
+              <option value="gemini">Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Claude</option>
+              <option value="compatible">OpenAI 호환 API</option>
+            </select>
+          </label>
+          <label>API 키
+            <input id="apiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="사용자 본인의 API 키">
+          </label>
+          <label>모델
+            <input id="model" type="text" autocapitalize="none" spellcheck="false" placeholder="모델 이름">
+          </label>
+          <label id="baseUrlWrap" hidden>호환 API 기본 주소
+            <input id="baseUrl" type="url" autocapitalize="none" spellcheck="false" placeholder="https://example.com/v1">
+          </label>
+          <div class="button-row">
+            <button class="button secondary" id="testApi">API 연결 테스트</button>
+            <span id="apiStatus" class="status-text"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>현재 채팅방</h2>
+          <div class="room-meta"><span id="roomLabel">방 감지 중</span><small id="roomId"></small></div>
+          <div class="field-block">
+            <div class="field-title-row">
+              <span class="field-title">이 방에서 사용할 기존 로어북</span>
+              <span id="lorebookCount" class="selection-count">0 / 5 선택</span>
+            </div>
+            <div id="lorebookList" class="lorebook-list">
+              <div class="lorebook-empty">제타 로어북 목록을 불러오는 중입니다.</div>
+            </div>
+            <button class="button tertiary compact" id="selectConnected" type="button">현재 플롯 연결 로어북 자동 선택</button>
+          </div>
+          <p class="help">로어북은 한 방에서 최대 5개까지 선택할 수 있습니다. 원문 그대로 읽어 답변 검수 기준으로 사용하며, 기존 로어북 자체는 자동으로 덮어쓰지 않습니다.</p>
+          <label>캐릭터 프롬프트 보충 <span class="optional">자동 수집이 부족할 때만</span>
+            <textarea id="manualCharacter" rows="5" placeholder="비공개 프롬프트를 자동으로 읽을 수 없을 때 여기에 한 번 붙여 넣으세요."></textarea>
+          </label>
+          <label>유저 페르소나 보충 <span class="optional">선택</span>
+            <textarea id="manualPersona" rows="3"></textarea>
+          </label>
+        </div>
+
+        <button class="button primary full" id="saveAndClose">저장하고 자동 실행</button>
+      </section>
+
+      <section class="panel" data-panel="memory">
+        <div class="card stats-grid">
+          <div><strong id="turnCount">0</strong><span>저장 원문 턴</span></div>
+          <div><strong id="recentCount">0</strong><span>최근 원문</span></div>
+          <div><strong id="summaryCount">0</strong><span>장기기억 요약</span></div>
+          <div><strong id="failCount">0</strong><span>미완료 개선</span></div>
+        </div>
+        <div class="card">
+          <h2>현재 방 장기기억</h2>
+          <div id="summaryList" class="summary-list empty">아직 요약 기억이 없습니다.</div>
+        </div>
+        <div class="card">
+          <h2>최근 원문</h2>
+          <div id="turnList" class="turn-list empty">아직 저장된 대화가 없습니다.</div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="data">
+        <div class="card">
+          <h2>내보내기 · 불러오기</h2>
+          <p class="help">Safari 데이터 삭제나 휴대폰 교체 전에 전체 JSON을 내보내 두세요. API 키 포함 여부를 선택할 수 있습니다.</p>
+          <label class="check"><input id="includeKey" type="checkbox"><span>내보내기에 API 키 포함</span></label>
+          <div class="button-grid">
+            <button class="button secondary" id="exportRoom">현재 방 내보내기</button>
+            <button class="button secondary" id="exportAll">전체 내보내기</button>
+            <label class="button secondary file-button">JSON 불러오기<input id="importFile" type="file" accept="application/json,.json"></label>
+          </div>
+        </div>
+        <div class="card danger-card">
+          <h2>초기화</h2>
+          <div class="button-grid">
+            <button class="button danger" id="resetRoom">현재 방 기억 삭제</button>
+            <button class="button danger" id="resetAll">전체 저장 데이터 삭제</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="advanced">
+        <div class="card">
+          <h2>속도 · 비용</h2>
+          <label>최근 원문 유지
+            <input id="rawLimit" type="number" min="10" max="60" step="1" value="30">
+          </label>
+          <label>장기기억 요약 단위
+            <input id="summaryBatch" type="number" min="10" max="60" step="1" value="30">
+          </label>
+          <label>API에 보낼 최대 문맥 글자 수
+            <input id="maxContextChars" type="number" min="12000" max="100000" step="1000" value="52000">
+          </label>
+          <label>답변 개선 방식
+            <select id="mode">
+              <option value="always">항상 고능화 · 답변당 API 1회</option>
+              <option value="smart">스마트 절약 · 문제 가능성 있을 때만</option>
+            </select>
+          </label>
+          <label class="check"><input id="archiveRaw" type="checkbox" checked><span>요약이 끝난 오래된 원문도 휴대폰에 보관</span></label>
+        </div>
+        <div class="card">
+          <h2>캐붕 방지 최우선 규칙</h2>
+          <textarea id="guard" rows="10"></textarea>
+        </div>
+        <div class="card">
+          <h2>오류 처리</h2>
+          <label class="check"><input id="silent" type="checkbox" checked><span>정상 동작 중 화면 표시 없음</span></label>
+          <label class="check"><input id="keepOriginalOnFail" type="checkbox" checked><span>외부 API 실패 시 제타 원본 답변 유지</span></label>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span id="version">v1.1.2</span>
+        <span>새로고침 후에는 북마클릿을 다시 한 번 누르세요.</span>
+      </footer>
+    </section>
+  </main>
+  <script src="/assets/core.js"></script>
+  <script src="/assets/vault.js"></script>
+</body>
+</html>
